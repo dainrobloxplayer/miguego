@@ -71,6 +71,30 @@
             4
           ]
         }
+      },
+      "SpawnLocation": {
+        "$className": "SpawnLocation",
+        "$properties": {
+          "Anchored": true,
+          "Color": [
+            0.29,
+            0.76,
+            0.29
+          ],
+          "Duration": 0,
+          "Enabled": true,
+          "Neutral": true,
+          "Position": [
+            0,
+            0.25,
+            20
+          ],
+          "Size": [
+            8,
+            0.5,
+            8
+          ]
+        }
       }
     },
     "Lighting": {
