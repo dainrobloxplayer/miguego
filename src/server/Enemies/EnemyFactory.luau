@@ -88,6 +88,7 @@ function EnemyFactory.create(parent: Instance, position: Vector3): Model
 	humanoid.MaxHealth = EnemyConfig.HEALTH
 	humanoid.Health = EnemyConfig.HEALTH
 	humanoid.WalkSpeed = EnemyConfig.WALK_SPEED
+	humanoid.JumpPower = 55
 	humanoid.BreakJointsOnDeath = false
 	humanoid.RequiresNeck = false
 	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None

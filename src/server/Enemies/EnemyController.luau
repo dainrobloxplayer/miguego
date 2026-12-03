@@ -27,7 +27,14 @@ type Target = {
 	distance: number,
 }
 
-local function computeWaypoints(startPosition: Vector3, endPosition: Vector3): { Vector3 }
+type Waypoint = {
+	position: Vector3,
+	action: Enum.PathWaypointAction,
+}
+
+local JUMP_RANGE = 4
+
+local function computeWaypoints(startPosition: Vector3, endPosition: Vector3): { Waypoint }
 	local path = PathfindingService:CreatePath(PATH_AGENT_PARAMS)
 	local success = pcall(function()
 		path:ComputeAsync(startPosition, endPosition)
@@ -37,9 +44,12 @@ local function computeWaypoints(startPosition: Vector3, endPosition: Vector3): {
 		return {}
 	end
 
-	local waypoints: { Vector3 } = {}
+	local waypoints: { Waypoint } = {}
 	for _, waypoint in path:GetWaypoints() do
-		table.insert(waypoints, waypoint.Position)
+		table.insert(waypoints, {
+			position = waypoint.Position,
+			action = waypoint.Action,
+		})
 	end
 	return waypoints
 end
@@ -108,7 +118,7 @@ function EnemyController.start(model: Model): () -> ()
 	local lastAttack = -math.huge
 	local lastTargetCharacter: Model? = nil
 	local lastPathTime = 0
-	local waypoints: { Vector3 } = {}
+	local waypoints: { Waypoint } = {}
 	local waypointIndex = 1
 
 	task.spawn(function()
@@ -134,12 +144,23 @@ function EnemyController.start(model: Model): () -> ()
 					waypointIndex = 1
 				end
 
-				while waypointIndex < #waypoints and (waypoints[waypointIndex] - root.Position).Magnitude < 3 do
+				while waypointIndex < #waypoints and (waypoints[waypointIndex].position - root.Position).Magnitude < 3 do
 					waypointIndex += 1
 				end
 
-				local goal = if #waypoints > 0 then waypoints[waypointIndex] else target.root.Position
-				humanoid:MoveTo(goal)
+				if #waypoints > 0 then
+					local waypoint = waypoints[waypointIndex]
+					if
+						waypoint.action == Enum.PathWaypointAction.Jump
+						and (waypoint.position - root.Position).Magnitude < JUMP_RANGE
+					then
+						humanoid.Jump = true
+					end
+					humanoid:MoveTo(waypoint.position)
+				else
+					-- Sin ruta valida: ir directo al objetivo.
+					humanoid:MoveTo(target.root.Position)
+				end
 
 				lastAttack = applyHit(target, root, hitRemote, now, lastAttack)
 			else
