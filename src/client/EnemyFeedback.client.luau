@@ -10,7 +10,18 @@ local EnemyConfig = require(ReplicatedStorage.Shared.EnemyConfig)
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
-local hitRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("EnemyHit") :: RemoteEvent
+
+local remotes = ReplicatedStorage:WaitForChild("Remotes", 10)
+if not remotes then
+	warn("[EnemyFeedback] No se encontro ReplicatedStorage.Remotes.")
+	return
+end
+
+local hitRemote = remotes:WaitForChild("EnemyHit", 10) :: RemoteEvent?
+if not hitRemote then
+	warn("[EnemyFeedback] No se encontro Remotes.EnemyHit.")
+	return
+end
 
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "EnemyFeedback"
@@ -48,11 +59,16 @@ local function applyKnockback(direction: Vector3)
 		return
 	end
 
-	root.AssemblyLinearVelocity = direction * EnemyConfig.KNOCKBACK_SPEED
+	local rootPart = root :: BasePart
+	rootPart.AssemblyLinearVelocity = direction * EnemyConfig.KNOCKBACK_SPEED
 		+ Vector3.new(0, EnemyConfig.KNOCKBACK_UP, 0)
 end
 
 hitRemote.OnClientEvent:Connect(function(direction: Vector3)
+	if typeof(direction) ~= "Vector3" then
+		return
+	end
+
 	fadeTween:Cancel()
 	flash.BackgroundTransparency = HIT_TRANSPARENCY
 	fadeTween:Play()

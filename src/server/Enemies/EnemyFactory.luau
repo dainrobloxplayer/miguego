@@ -2,6 +2,7 @@
 
 -- Construye el rig R6 del enemigo por codigo, sin depender de modelos externos.
 
+local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local EnemyConfig = require(ReplicatedStorage.Shared.EnemyConfig)
@@ -9,8 +10,20 @@ local EnemyConfig = require(ReplicatedStorage.Shared.EnemyConfig)
 local BODY_COLOR = Color3.fromRGB(122, 28, 28)
 local LIMB_COLOR = Color3.fromRGB(84, 18, 18)
 local EYE_COLOR = Color3.fromRGB(255, 64, 64)
+local COLLISION_GROUP = "Enemies"
 
 local EnemyFactory = {}
+
+local function ensureCollisionGroup()
+	pcall(function()
+		PhysicsService:RegisterCollisionGroup(COLLISION_GROUP)
+	end)
+	pcall(function()
+		PhysicsService:CollisionGroupSetCollidable(COLLISION_GROUP, COLLISION_GROUP, false)
+	end)
+end
+
+ensureCollisionGroup()
 
 local function createPart(name: string, size: Vector3, color: Color3, canCollide: boolean): Part
 	local part = Instance.new("Part")
@@ -21,9 +34,12 @@ local function createPart(name: string, size: Vector3, color: Color3, canCollide
 	part.Anchored = false
 	part.CanCollide = canCollide
 	part.CanTouch = canCollide
-	part.Massless = true
+	part.Massless = false
 	part.TopSurface = Enum.SurfaceType.Smooth
 	part.BottomSurface = Enum.SurfaceType.Smooth
+	pcall(function()
+		part.CollisionGroup = COLLISION_GROUP
+	end)
 	return part
 end
 
@@ -34,6 +50,15 @@ local function weld(part0: BasePart, part1: BasePart)
 	constraint.Parent = part0
 end
 
+-- R6 estandar: el Humanoid espera un Motor6D RootJoint entre root y torso.
+local function rootJoint(part0: BasePart, part1: BasePart)
+	local joint = Instance.new("Motor6D")
+	joint.Name = "RootJoint"
+	joint.Part0 = part0
+	joint.Part1 = part1
+	joint.Parent = part0
+end
+
 -- Crea un enemigo en `position` (centro del HumanoidRootPart) y lo parenta a `parent`.
 function EnemyFactory.create(parent: Instance, position: Vector3): Model
 	local model = Instance.new("Model")
@@ -41,14 +66,14 @@ function EnemyFactory.create(parent: Instance, position: Vector3): Model
 
 	local root = createPart("HumanoidRootPart", Vector3.new(2, 2, 1), BODY_COLOR, false)
 	root.Transparency = 1
-	root.Massless = false
+	root.Massless = true
 	root.CFrame = CFrame.new(position)
 	root.Parent = model
 
 	local torso = createPart("Torso", Vector3.new(2, 2, 1), BODY_COLOR, true)
 	torso.CFrame = root.CFrame
 	torso.Parent = model
-	weld(torso, root)
+	rootJoint(root, torso)
 
 	local head = createPart("Head", Vector3.new(1.2, 1.2, 1.2), BODY_COLOR, false)
 	head.CFrame = root.CFrame * CFrame.new(0, 1.6, 0)
@@ -89,6 +114,7 @@ function EnemyFactory.create(parent: Instance, position: Vector3): Model
 	humanoid.Health = EnemyConfig.HEALTH
 	humanoid.WalkSpeed = EnemyConfig.WALK_SPEED
 	humanoid.JumpPower = 55
+	humanoid.AutoRotate = true
 	humanoid.BreakJointsOnDeath = false
 	humanoid.RequiresNeck = false
 	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
@@ -96,6 +122,14 @@ function EnemyFactory.create(parent: Instance, position: Vector3): Model
 
 	model.PrimaryPart = root
 	model.Parent = parent
+
+	for _, child in model:GetChildren() do
+		if child:IsA("BasePart") then
+			pcall(function()
+				child:SetNetworkOwner(nil)
+			end)
+		end
+	end
 
 	return model
 end

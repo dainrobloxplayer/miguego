@@ -1,180 +1,318 @@
 --!strict
 
--- IA del enemigo: elige al jugador mas cercano, lo persigue con PathfindingService
--- y le aplica dano por proximidad con un cooldown.
+-- Cerebro del enemigo: maquina de estados + stamina.
+-- Estados: Idle -> Chase -> Attack -> Tired -> ReturnHome -> Idle.
 
-local PathfindingService = game:GetService("PathfindingService")
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local EnemyConfig = require(ReplicatedStorage.Shared.EnemyConfig)
+local EnemyTargeting = require(script.Parent.EnemyTargeting)
+local EnemyMotor = require(script.Parent.EnemyMotor)
+local EnemyCombat = require(script.Parent.EnemyCombat)
+
+type State = "Idle" | "Chase" | "Attack" | "Tired" | "ReturnHome" | "Dead"
+
+type Target = EnemyTargeting.Target
 
 local EnemyController = {}
 
-local PATH_AGENT_PARAMS = {
-	AgentRadius = 2,
-	AgentHeight = 5,
-	AgentCanJump = true,
-	AgentCanClimb = false,
-	WaypointSpacing = 4,
-}
-
-type Target = {
-	player: Player,
-	character: Model,
-	root: BasePart,
-	humanoid: Humanoid,
-	distance: number,
-}
-
-type Waypoint = {
-	position: Vector3,
-	action: Enum.PathWaypointAction,
-}
-
-local JUMP_RANGE = 4
-
-local function computeWaypoints(startPosition: Vector3, endPosition: Vector3): { Waypoint }
-	local path = PathfindingService:CreatePath(PATH_AGENT_PARAMS)
-	local success = pcall(function()
-		path:ComputeAsync(startPosition, endPosition)
-	end)
-
-	if not success or path.Status ~= Enum.PathStatus.Success then
-		return {}
+local function flatDirection(from: Vector3, to: Vector3): Vector3
+	local direction = Vector3.new(to.X - from.X, 0, to.Z - from.Z)
+	if direction.Magnitude < 0.01 then
+		return Vector3.zero
 	end
-
-	local waypoints: { Waypoint } = {}
-	for _, waypoint in path:GetWaypoints() do
-		table.insert(waypoints, {
-			position = waypoint.Position,
-			action = waypoint.Action,
-		})
-	end
-	return waypoints
+	return direction.Unit
 end
 
-local function findNearestTarget(position: Vector3): Target?
-	local nearest: Target? = nil
+function EnemyController.start(model: Model, hitRemote: RemoteEvent): () -> ()
+	local humanoid = model:WaitForChild("Humanoid") :: Humanoid
+	local root = model:WaitForChild("HumanoidRootPart") :: BasePart
+	local motor = EnemyMotor.new(model)
+	local combat = EnemyCombat.new(hitRemote)
+	EnemyMotor.setSpeed(motor, 0)
+	humanoid.AutoRotate = false
 
-	for _, player in Players:GetPlayers() do
-		local character = player.Character
-		if character then
-			local humanoid = character:FindFirstChildOfClass("Humanoid") :: Humanoid?
-			local targetRoot = character:FindFirstChild("HumanoidRootPart")
-			if humanoid and targetRoot and targetRoot:IsA("BasePart") and humanoid.Health > 0 then
-				local distance = (targetRoot.Position - position).Magnitude
-				if distance <= EnemyConfig.AGGRO_RANGE and (nearest == nil or distance < nearest.distance) then
-					nearest = {
-						player = player,
-						character = character,
-						root = targetRoot,
-						humanoid = humanoid,
-						distance = distance,
-					}
-				end
-			end
+	local running = true
+	local state: State = "Idle"
+	local stamina = EnemyConfig.MAX_STAMINA
+	local target: Target? = nil
+	local lastStaminaAttribute = -1
+
+	model:SetAttribute("State", state)
+	model:SetAttribute("Stamina", math.floor(stamina))
+	model:SetAttribute("Target", "")
+	lastStaminaAttribute = math.floor(stamina)
+
+	local function setStaminaAttribute()
+		local value = math.floor(stamina)
+		if value ~= lastStaminaAttribute then
+			lastStaminaAttribute = value
+			model:SetAttribute("Stamina", value)
 		end
 	end
 
-	return nearest
-end
-
-local function applyHit(target: Target, attackerRoot: BasePart, hitRemote: RemoteEvent, now: number, lastAttack: number): number
-	if now - lastAttack < EnemyConfig.DAMAGE_COOLDOWN then
-		return lastAttack
+	local function dropTarget()
+		target = nil
+		model:SetAttribute("Target", "")
 	end
 
-	local offset = target.root.Position - attackerRoot.Position
-	if offset.Magnitude > EnemyConfig.ATTACK_RANGE then
-		return lastAttack
+	local function setState(newState: State)
+		if state == newState then
+			return
+		end
+		state = newState
+		model:SetAttribute("State", newState)
+
+		if newState == "Chase" then
+			humanoid.AutoRotate = true
+			EnemyMotor.setSpeed(motor, EnemyConfig.WALK_SPEED)
+			EnemyMotor.reset(motor)
+		elseif newState == "ReturnHome" then
+			humanoid.AutoRotate = true
+			EnemyMotor.setSpeed(motor, EnemyConfig.RETURN_WALK_SPEED)
+			EnemyMotor.reset(motor)
+		elseif newState == "Attack" then
+			humanoid.AutoRotate = false
+			EnemyMotor.setSpeed(motor, 0)
+			EnemyMotor.stop(motor)
+		elseif newState == "Tired" then
+			humanoid.AutoRotate = false
+			EnemyMotor.setSpeed(motor, EnemyConfig.TIRED_WALK_SPEED)
+			EnemyMotor.stop(motor)
+		elseif newState == "Idle" then
+			humanoid.AutoRotate = false
+			EnemyMotor.setSpeed(motor, 0)
+			EnemyMotor.stop(motor)
+		elseif newState == "Dead" then
+			humanoid.AutoRotate = false
+			EnemyMotor.setSpeed(motor, 0)
+			EnemyMotor.stop(motor)
+		end
 	end
 
-	if target.character:FindFirstChildOfClass("ForceField") then
-		return lastAttack
+	local function refreshTarget()
+		if not target then
+			return
+		end
+
+		if not EnemyTargeting.isTargetValid(target) then
+			dropTarget()
+			return
+		end
+
+		if target.character:FindFirstChildOfClass("ForceField") then
+			dropTarget()
+			return
+		end
+
+		local distance = (target.root.Position - root.Position).Magnitude
+		target.distance = distance
+
+		if distance > EnemyConfig.DEAGGRO_RANGE then
+			dropTarget()
+			return
+		end
+
+		if (root.Position - EnemyConfig.HOME_POSITION).Magnitude > EnemyConfig.LEASH_RANGE then
+			dropTarget()
+		end
 	end
 
-	lastAttack = now
-	target.humanoid:TakeDamage(EnemyConfig.DAMAGE)
+	local function acquireTarget()
+		if target then
+			return
+		end
 
-	local direction = Vector3.new(offset.X, 0, offset.Z)
-	if direction.Magnitude < 0.01 then
-		direction = attackerRoot.CFrame.LookVector
+		if (root.Position - EnemyConfig.HOME_POSITION).Magnitude > EnemyConfig.LEASH_RANGE then
+			return
+		end
+
+		target = EnemyTargeting.findNearest(root.Position, EnemyConfig.AGGRO_RANGE)
+		if target then
+			model:SetAttribute("Target", target.player.Name)
+		end
 	end
 
-	-- El empuje se aplica en el cliente: el personaje del jugador es de su propiedad de red.
-	hitRemote:FireClient(target.player, direction.Unit)
+	local function faceTarget(targetPosition: Vector3)
+		local direction = flatDirection(root.Position, targetPosition)
+		if direction.Magnitude < 0.01 then
+			return
+		end
+		local lookAt = root.Position + direction
+		root.CFrame = CFrame.lookAt(root.Position, Vector3.new(lookAt.X, root.Position.Y, lookAt.Z))
+	end
 
-	return lastAttack
-end
+	local function step(now: number, dt: number)
+		if not running then
+			return
+		end
 
--- Arranca la IA del enemigo. Devuelve una funcion para detenerla.
-function EnemyController.start(model: Model): () -> ()
-	local humanoid = model:WaitForChild("Humanoid") :: Humanoid
-	local root = model:WaitForChild("HumanoidRootPart") :: BasePart
-	local hitRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("EnemyHit") :: RemoteEvent
+		if not model.Parent or humanoid.Parent == nil or humanoid.Health <= 0 then
+			return
+		end
 
-	local running = true
-	local lastAttack = -math.huge
-	local lastTargetCharacter: Model? = nil
-	local lastPathTime = 0
-	local waypoints: { Waypoint } = {}
-	local waypointIndex = 1
+		if root.Position.Y < -100 then
+			humanoid.Health = 0
+			return
+		end
+
+		refreshTarget()
+		acquireTarget()
+
+		if state == "Tired" then
+			stamina = math.min(EnemyConfig.MAX_STAMINA, stamina + EnemyConfig.RECOVER_PER_SECOND * dt)
+			setStaminaAttribute()
+
+			if stamina >= EnemyConfig.TIRED_EXIT_THRESHOLD then
+				if target then
+					setState("Chase")
+				else
+					setState("ReturnHome")
+				end
+			else
+				EnemyMotor.stop(motor)
+			end
+			return
+		end
+
+		if state == "Idle" then
+			stamina = math.min(EnemyConfig.MAX_STAMINA, stamina + EnemyConfig.RECOVER_PER_SECOND * dt)
+			setStaminaAttribute()
+
+			if target and stamina >= EnemyConfig.RESUME_THRESHOLD then
+				setState("Chase")
+			elseif (root.Position - EnemyConfig.HOME_POSITION).Magnitude > 5 then
+				setState("ReturnHome")
+			else
+				EnemyMotor.stop(motor)
+			end
+			return
+		end
+
+		if state == "ReturnHome" then
+			stamina = math.min(EnemyConfig.MAX_STAMINA, stamina + EnemyConfig.RECOVER_PER_SECOND * dt)
+			setStaminaAttribute()
+
+			if target and stamina >= EnemyConfig.RESUME_THRESHOLD then
+				setState("Chase")
+			elseif (root.Position - EnemyConfig.HOME_POSITION).Magnitude <= 3 then
+				setState("Idle")
+				return
+			else
+				if not EnemyMotor.moveTo(motor, EnemyConfig.HOME_POSITION, now) then
+					EnemyMotor.stop(motor)
+				end
+				return
+			end
+		end
+
+		if not target then
+			if stamina <= 0 then
+				setState("Tired")
+			else
+				setState("ReturnHome")
+			end
+			return
+		end
+
+		local distance = (target.root.Position - root.Position).Magnitude
+		target.distance = distance
+
+		local hasLos = EnemyTargeting.hasLineOfSight(
+			root.Position + Vector3.new(0, 1.5, 0),
+			target.root.Position,
+			model,
+			target.character
+		)
+
+		if state == "Chase" then
+			stamina -= EnemyConfig.CHASE_DRAIN_PER_SECOND * dt
+			if stamina <= 0 then
+				stamina = 0
+				setStaminaAttribute()
+				setState("Tired")
+				return
+			end
+			setStaminaAttribute()
+
+			if distance <= EnemyConfig.ATTACK_RANGE and hasLos then
+				setState("Attack")
+			else
+				if not EnemyMotor.moveTo(motor, target.root.Position, now) then
+					EnemyMotor.stop(motor)
+				end
+			end
+			return
+		end
+
+		if state == "Attack" then
+			stamina -= EnemyConfig.CHASE_DRAIN_PER_SECOND * dt
+			if stamina <= 0 then
+				stamina = 0
+				setStaminaAttribute()
+				setState("Tired")
+				return
+			end
+			setStaminaAttribute()
+
+			if distance > EnemyConfig.ATTACK_RANGE + 1 or not hasLos then
+				setState("Chase")
+				return
+			end
+
+			if not running then
+				return
+			end
+
+			EnemyMotor.stop(motor)
+			faceTarget(target.root.Position)
+			EnemyCombat.attack(combat, target, root, now)
+			return
+		end
+	end
 
 	task.spawn(function()
+		local lastStepTime = os.clock()
+
 		while running do
-			if not model.Parent or humanoid.Health <= 0 then
+			task.wait(0.1)
+
+			if not running then
 				break
 			end
 
-			-- Si se cae fuera del mapa, muere para que el spawner lo recree.
-			if root.Position.Y < -100 and humanoid.Health > 0 then
-				humanoid.Health = 0
+			if not model.Parent or humanoid.Parent == nil or humanoid.Health <= 0 then
 				break
 			end
 
 			local now = os.clock()
-			local target = findNearestTarget(root.Position)
+			local dt = now - lastStepTime
+			lastStepTime = now
 
-			if target then
-				if target.character ~= lastTargetCharacter or now - lastPathTime >= EnemyConfig.PATH_RECALC_INTERVAL then
-					lastTargetCharacter = target.character
-					lastPathTime = now
-					waypoints = computeWaypoints(root.Position, target.root.Position)
-					waypointIndex = 1
+			local ok, err = pcall(function(): string?
+				step(now, dt)
+				return nil
+			end)
+			if not ok then
+				warn("[EnemyController] Error en la IA: " .. tostring(err))
+				if model.Parent then
+					EnemyMotor.stop(motor)
 				end
-
-				while waypointIndex < #waypoints and (waypoints[waypointIndex].position - root.Position).Magnitude < 3 do
-					waypointIndex += 1
-				end
-
-				if #waypoints > 0 then
-					local waypoint = waypoints[waypointIndex]
-					if
-						waypoint.action == Enum.PathWaypointAction.Jump
-						and (waypoint.position - root.Position).Magnitude < JUMP_RANGE
-					then
-						humanoid.Jump = true
-					end
-					humanoid:MoveTo(waypoint.position)
-				else
-					-- Sin ruta valida: ir directo al objetivo.
-					humanoid:MoveTo(target.root.Position)
-				end
-
-				lastAttack = applyHit(target, root, hitRemote, now, lastAttack)
-			else
-				lastTargetCharacter = nil
-				waypoints = {}
-				humanoid:MoveTo(root.Position)
+				task.wait(1)
+				lastStepTime = os.clock()
 			end
-
-			task.wait(0.1)
 		end
+
+		EnemyCombat.destroy(combat)
+		EnemyMotor.destroy(motor)
 	end)
 
 	return function()
 		running = false
+		if model.Parent then
+			model:SetAttribute("State", "Dead")
+		end
+		EnemyMotor.stop(motor)
 	end
 end
 
