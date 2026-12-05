@@ -1,7 +1,7 @@
 # Limpieza inicial del proyecto
 
-**Estado:** En revisión  
-**Responsable de aprobación:** titular del proyecto  
+**Estado:** Aprobada\
+**Responsable de aprobación:** titular del proyecto\
 **Referencias:** [PRODUCT.md, §§ 2, 3 y 6](../PRODUCT.md), [reglas de desarrollo](../AGENTS.md), [decisiones iniciales sobre el encuentro y la captura](decisiones-de-arquitectura/0001-decisiones-iniciales.md).
 
 ## Objetivo y alcance
@@ -38,17 +38,17 @@ El alcance de las bajas queda limitado a los tres elementos identificados. Si du
 
 | Criterio | Preparación y acción | Resultado esperado | Observado, versión y resultado |
 |---|---|---|---|
-| CA-01 | Revisar el árbol local y abrir una compilación nueva. Inspeccionar Explorer e iniciar Play con Output limpio. | Ausentes el módulo Hello, el script de saludo del cliente, ambos mensajes y Workspace.Caja. | Pendiente de implementación |
-| CA-02 | Desde la raíz, seguir el README para compilar con `rojo build`, abrir el archivo generado, ejecutar `rojo serve` y conectar el plugin. Inspeccionar Explorer. | Se ven ServerScriptService.Server, ReplicatedStorage.Shared y StarterPlayer.StarterPlayerScripts.Client con EnemyFeedback. Compilación y conexión correctas. | Pendiente de implementación |
-| CA-03 | En Play individual, correr cerca del enemigo sin recibir golpes hasta que se detenga. Mantenerse a su alcance de detección durante la recuperación. Observar el atributo State en el servidor. | El personaje aparece sobre suelo firme. El enemigo lo sigue, entra en Tired y vuelve a perseguirlo al recuperar resistencia. | Pendiente de implementación |
-| CA-04 | Acercarse de frente al enemigo con salud completa, esperar un golpe y observar salud, pantalla, desplazamiento y Output. Detener Play y repetir. | En ambas partidas se observan los tres efectos del golpe y no aparecen errores de scripts o avisos por dependencias ausentes. | Pendiente de implementación |
+| CA-01 | Revisar el árbol local y abrir una compilación nueva. Inspeccionar Explorer e iniciar Play con Output limpio. | Ausentes el módulo Hello, el script de saludo del cliente, ambos mensajes y Workspace.Caja. | Verificación parcial en `feat/spec-01`. La inspección del `.rbxlx` generado confirmó que los dos saludos y la caja están ausentes. Queda pendiente revisar Output en Play. |
+| CA-02 | Desde la raíz, seguir el README para compilar con `rojo build`, abrir el archivo generado, ejecutar `rojo serve` y conectar el plugin. Inspeccionar Explorer. | Se ven ServerScriptService.Server, ReplicatedStorage.Shared y StarterPlayer.StarterPlayerScripts.Client con EnemyFeedback. Compilación y conexión correctas. | Verificación parcial en `feat/spec-01`. Rojo 7.7.1 compiló el lugar e inició el servidor. El archivo contiene los tres montajes y EnemyFeedback es un LocalScript dentro de Client. Quedan pendientes la apertura del lugar y la conexión desde Studio. |
+| CA-03 | En Play individual, correr cerca del enemigo sin recibir golpes hasta que se detenga. Mantenerse a su alcance de detección durante la recuperación. Observar el atributo State en el servidor. | El personaje aparece sobre suelo firme. El enemigo lo sigue, entra en Tired y vuelve a perseguirlo al recuperar resistencia. | Pendiente de Play en Studio. El piso y el punto de aparición están presentes en el archivo compilado. |
+| CA-04 | Acercarse de frente al enemigo con salud completa, esperar un golpe y observar salud, pantalla, desplazamiento y Output. Detener Play y repetir. | En ambas partidas se observan los tres efectos del golpe y no aparecen errores de scripts o avisos por dependencias ausentes. | Pendiente de Play en Studio. El archivo compilado contiene EnemyHit y EnemyFeedback. |
 
 Al ejecutar las pruebas, registrar la revisión probada y una observación concreta por criterio.
 
 ## Preguntas abiertas
 
-La revisión debe confirmar si el piso y el punto de aparición actuales sirven como escena mínima hasta construir la terminal. La propuesta es conservar ambos para poder ejecutar CA-03 desde el primer día. La decisión de diseño sobre captura sigue abierta y esta limpieza conserva el comportamiento actual.
+El piso y el punto de aparición se conservan como escena mínima de esta entrega y se comprueban con CA-03. La decisión de diseño sobre captura sigue abierta y esta limpieza conserva el comportamiento actual.
 
 ## Aprobación
 
-**Pendiente.** El titular del proyecto registrará su nombre o usuario, la fecha y el alcance acordado antes de implementar.
+**5 de diciembre de 2026.** El titular del proyecto (`dain fps`) autorizó implementar la spec 01 en la rama `feat/spec-01`. El alcance incluye la limpieza, la escena provisional y las instrucciones de arranque descritas en esta spec.

@@ -1,6 +1,6 @@
 # Roadmap de specs · El último bondi
 
-1. **[Limpieza inicial del proyecto](01-limpieza-de-proyecto.md) (en revisión).** Retirar los dos saludos y la caja, y documentar en el README cómo compilar y sincronizar con Rojo 7.7.1. Verificar en el piso y el punto de aparición provisionales la persecución, el descanso, la reanudación y el golpe con daño, destello y empujón.
+1. **[Limpieza inicial del proyecto](01-limpieza-de-proyecto.md) (aprobada).** Retirar los dos saludos y la caja, y documentar en el README cómo compilar y sincronizar con Rojo 7.7.1. Verificar en el piso y el punto de aparición provisionales la persecución, el descanso, la reanudación y el golpe con daño, destello y empujón.
 2. **Llegada a la terminal en primera persona.** Reemplazar el piso y el punto de aparición provisionales por la sala de espera y dos recorridos alrededor de la boletería. El cartel y el altavoz guían al jugador hasta el portón cerrado del Andén 2, donde puede reconocer la palanca y el camino de vuelta.
 3. **Primer encuentro con el gusano del pucho.** Darle al enemigo del prototipo el cuerpo segmentado, la postura erguida y el pucho encendido. Probar que la persecución se active una sola vez por intento al cruzar la zona frente a la palanca.
 4. **Señales de cansancio y recuperación.** Usar el ciclo de resistencia existente para que el jugador oiga la tos mientras el gusano todavía lo persigue y el jadeo cuando se detiene a descansar.

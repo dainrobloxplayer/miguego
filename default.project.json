@@ -51,27 +51,6 @@
           ]
         }
       },
-      "Caja": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Color": [
-            0.8,
-            0.55,
-            0.3
-          ],
-          "Position": [
-            0,
-            2,
-            0
-          ],
-          "Size": [
-            4,
-            4,
-            4
-          ]
-        }
-      },
       "SpawnLocation": {
         "$className": "SpawnLocation",
         "$properties": {
