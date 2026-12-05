@@ -27,9 +27,14 @@ export type EnemyConfig = {
 
 	MAX_STAMINA: number,
 	CHASE_DRAIN_PER_SECOND: number,
+	COUGH_THRESHOLD: number,
 	RECOVER_PER_SECOND: number,
 	TIRED_EXIT_THRESHOLD: number,
 	RESUME_THRESHOLD: number,
+
+	AUDIO_TAG: string,
+	COUGH_SOUND_ID: string,
+	PANT_SOUND_ID: string,
 
 	KNOCKBACK_SPEED: number,
 	KNOCKBACK_UP: number,
@@ -59,9 +64,14 @@ local EnemyConfig: EnemyConfig = {
 
 	MAX_STAMINA = 100,
 	CHASE_DRAIN_PER_SECOND = 12,
+	COUGH_THRESHOLD = 24,
 	RECOVER_PER_SECOND = 12,
 	TIRED_EXIT_THRESHOLD = 40,
 	RESUME_THRESHOLD = 20,
+
+	AUDIO_TAG = "WormAudio",
+	COUGH_SOUND_ID = "rbxassetid://604180538",
+	PANT_SOUND_ID = "rbxassetid://6814463121",
 
 	KNOCKBACK_SPEED = 20,
 	KNOCKBACK_UP = 6,

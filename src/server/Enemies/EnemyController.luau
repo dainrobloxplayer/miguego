@@ -3,6 +3,7 @@
 -- Cerebro del enemigo: maquina de estados + stamina.
 -- Estados: Idle -> Chase -> Attack -> Tired -> ReturnHome -> Idle.
 
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local EnemyConfig = require(ReplicatedStorage.Shared.EnemyConfig)
@@ -37,10 +38,14 @@ function EnemyController.start(model: Model, hitRemote: RemoteEvent, homePositio
 	local stamina = EnemyConfig.MAX_STAMINA
 	local target: Target? = nil
 	local lastStaminaAttribute = -1
+	local coughCount = 0
+	local coughedThisCycle = false
 
 	model:SetAttribute("State", state)
 	model:SetAttribute("Stamina", math.floor(stamina))
 	model:SetAttribute("Target", "")
+	model:SetAttribute("CoughCount", coughCount)
+	CollectionService:AddTag(model, EnemyConfig.AUDIO_TAG)
 	lastStaminaAttribute = math.floor(stamina)
 
 	local function setStaminaAttribute()
@@ -59,6 +64,9 @@ function EnemyController.start(model: Model, hitRemote: RemoteEvent, homePositio
 	local function setState(newState: State)
 		if state == newState then
 			return
+		end
+		if state == "Tired" then
+			coughedThisCycle = false
 		end
 		state = newState
 		model:SetAttribute("State", newState)
@@ -88,6 +96,21 @@ function EnemyController.start(model: Model, hitRemote: RemoteEvent, homePositio
 			EnemyMotor.setSpeed(motor, 0)
 			EnemyMotor.stop(motor)
 		end
+	end
+
+	local function consumeStamina(dt: number): boolean
+		stamina = math.max(0, stamina - EnemyConfig.CHASE_DRAIN_PER_SECOND * dt)
+		setStaminaAttribute()
+		if stamina == 0 then
+			setState("Tired")
+			return false
+		end
+		if stamina <= EnemyConfig.COUGH_THRESHOLD and not coughedThisCycle then
+			coughedThisCycle = true
+			coughCount += 1
+			model:SetAttribute("CoughCount", coughCount)
+		end
+		return true
 	end
 
 	local function refreshTarget()
@@ -226,14 +249,9 @@ function EnemyController.start(model: Model, hitRemote: RemoteEvent, homePositio
 		)
 
 		if state == "Chase" then
-			stamina -= EnemyConfig.CHASE_DRAIN_PER_SECOND * dt
-			if stamina <= 0 then
-				stamina = 0
-				setStaminaAttribute()
-				setState("Tired")
+			if not consumeStamina(dt) then
 				return
 			end
-			setStaminaAttribute()
 
 			if distance <= EnemyConfig.ATTACK_RANGE and hasLos then
 				setState("Attack")
@@ -246,14 +264,9 @@ function EnemyController.start(model: Model, hitRemote: RemoteEvent, homePositio
 		end
 
 		if state == "Attack" then
-			stamina -= EnemyConfig.CHASE_DRAIN_PER_SECOND * dt
-			if stamina <= 0 then
-				stamina = 0
-				setStaminaAttribute()
-				setState("Tired")
+			if not consumeStamina(dt) then
 				return
 			end
-			setStaminaAttribute()
 
 			if distance > EnemyConfig.ATTACK_RANGE + 1 or not hasLos then
 				setState("Chase")
