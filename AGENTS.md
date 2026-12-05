@@ -24,3 +24,10 @@
 - Roblox Studio is used for visual development and testing.
 - Rojo is the synchronization mechanism.
 - Never modify generated files without understanding their purpose.
+
+## Project skills
+Read the matching local guide when working on the corresponding task:
+
+- Luau gameplay, encounter state and remote validation: [.agent/skills/roblox-luau/SKILL.md](.agent/skills/roblox-luau/SKILL.md).
+- Scene layout, Studio assets, Rojo builds and profiling: [.agent/skills/roblox-terminal/SKILL.md](.agent/skills/roblox-terminal/SKILL.md).
+- Encounter design, player feedback and playtesting: [.agent/skills/roblox-encuentro/SKILL.md](.agent/skills/roblox-encuentro/SKILL.md).
