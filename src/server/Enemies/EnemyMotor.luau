@@ -41,6 +41,11 @@ export type Motor = {
 
 local EnemyMotor = {}
 
+-- Los puntos de la ruta están sobre el piso y la raíz del rig está por encima.
+local function horizontalDistance(from: Vector3, to: Vector3): number
+	return Vector2.new(to.X - from.X, to.Z - from.Z).Magnitude
+end
+
 local function isAlive(self: Motor): boolean
 	return self.model.Parent ~= nil
 		and self.humanoid.Parent ~= nil
@@ -142,7 +147,7 @@ local function computePath(self: Motor, goal: Vector3, now: number): boolean
 	end
 
 	local first = self.waypoints[1]
-	self.lastProgressDistance = (first.Position - self.root.Position).Magnitude
+	self.lastProgressDistance = horizontalDistance(self.root.Position, first.Position)
 	return true
 end
 
@@ -173,7 +178,7 @@ function EnemyMotor.moveTo(self: Motor, goal: Vector3, now: number): boolean
 	local advanced = false
 	while self.waypointIndex < #self.waypoints do
 		local current = self.waypoints[self.waypointIndex]
-		if (current.Position - self.root.Position).Magnitude >= EnemyConfig.WAYPOINT_REACHED_DISTANCE then
+		if horizontalDistance(self.root.Position, current.Position) >= EnemyConfig.WAYPOINT_REACHED_DISTANCE then
 			break
 		end
 		self.waypointIndex += 1
@@ -189,7 +194,7 @@ function EnemyMotor.moveTo(self: Motor, goal: Vector3, now: number): boolean
 		return false
 	end
 
-	local distance = (waypoint.Position - self.root.Position).Magnitude
+	local distance = horizontalDistance(self.root.Position, waypoint.Position)
 
 	if advanced then
 		self.lastProgressTime = now
