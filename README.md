@@ -1,6 +1,6 @@
 # El último bondi
 
-Prototipo de un juego de terror para un solo jugador en una terminal argentina. La escena de prueba tiene un piso despejado, un punto de aparición verde y un enemigo provisional.
+Prototipo de un juego de terror para un solo jugador en una terminal argentina. La primera escena transcurre en la sala de espera y los pasillos hacia el Andén 2.
 
 ## Compilar y abrir en Roblox Studio
 
@@ -22,4 +22,6 @@ rojo serve
 
 En Studio, abrí el plugin de Rojo y elegí **Connect** con la dirección que muestra el servidor. En Explorer vas a encontrar `ServerScriptService.Server`, `ReplicatedStorage.Shared` y `StarterPlayer.StarterPlayerScripts.Client`, que contiene `EnemyFeedback`.
 
-Con **Play**, aparecés sobre el piso de prueba. Corré cerca del enemigo sin dejar que te alcance para ver cómo te persigue, se detiene a descansar y vuelve a seguirte. Si te golpea, perdés salud, ves un destello rojo y recibís un empujón.
+Con **Play** aparecés en primera persona en la sala de espera. Seguí el cartel del Andén 2, recorré ambos pasillos alrededor de la boletería y buscá la palanca junto al portón cerrado. La persecución empieza a implementarse en el spec 03. El anuncio se sintetiza en español con el servicio de voz de Roblox. La señalización funciona con el audio silenciado.
+
+La escena se reconstruye desde [terminal.model.json](src/scene/terminal.model.json). Para comprobar los recorridos y el anuncio en Studio, seguí las pruebas del [spec 02](specs/02-llegada-a-la-terminal-en-primera-persona.md).
