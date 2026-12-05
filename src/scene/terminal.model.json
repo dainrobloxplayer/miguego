@@ -267,6 +267,16 @@
           ]
         },
         {
+          "name": "ZonaEncuentro",
+          "className": "Part",
+          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[-1.4,3,-27.5],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[6,6,5],"Transparency":1,"CanCollide":false,"CanTouch":false,"CanQuery":false}
+        },
+        {
+          "name": "OrigenGusano",
+          "className": "Part",
+          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[9,3,-22],"orientation":[[0.5,0,-0.8660254],[0,1,0],[0.8660254,0,0.5]]}},"Size":[1,1,1],"Transparency":1,"CanCollide":false,"CanTouch":false,"CanQuery":false}
+        },
+        {
           "name": "PlacaPalanca",
           "className": "Part",
           "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[-1.4,4.8,-30.34],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[1.5,2.8,0.28],"Color":[0.898,0.914,0.875],"Material":"Metal","CanCollide":false,"CanTouch":false,"CanQuery":false}

@@ -48,7 +48,7 @@ local function ensureRemote(): RemoteEvent
 	return remoteInstance :: RemoteEvent
 end
 
-local function trySpawn(attempt: number)
+local function trySpawn(origin: CFrame, attempt: number)
 	if spawning or activeModel then
 		return
 	end
@@ -60,18 +60,18 @@ local function trySpawn(attempt: number)
 		spawning = false
 		warn("[Enemies] No se pudo preparar el RemoteEvent: " .. tostring(remoteOrError))
 		task.delay(math.min(1 + attempt, 5), function()
-			trySpawn(attempt + 1)
+			trySpawn(origin, attempt + 1)
 		end)
 		return
 	end
 	local remote = remoteOrError :: RemoteEvent
 
-	local ok, result = pcall(EnemyFactory.create, Workspace, EnemyConfig.SPAWN_POSITION)
+	local ok, result = pcall(EnemyFactory.create, Workspace, origin)
 	if not ok then
 		spawning = false
 		warn("[Enemies] No se pudo crear el enemigo: " .. tostring(result))
 		task.delay(math.min(1 + attempt, 5), function()
-			trySpawn(attempt + 1)
+			trySpawn(origin, attempt + 1)
 		end)
 		return
 	end
@@ -89,7 +89,7 @@ local function trySpawn(attempt: number)
 		model:Destroy()
 		spawning = false
 		task.delay(1, function()
-			trySpawn(attempt + 1)
+			trySpawn(origin, attempt + 1)
 		end)
 		return
 	end
@@ -111,7 +111,7 @@ local function trySpawn(attempt: number)
 		end
 
 		task.delay(EnemyConfig.RESPAWN_TIME, function()
-			trySpawn(0)
+			trySpawn(origin, 0)
 		end)
 	end
 
@@ -124,7 +124,7 @@ local function trySpawn(attempt: number)
 
 	model.Destroying:Once(finalize)
 
-	local startOk, startResult = pcall(EnemyController.start, model, remote)
+	local startOk, startResult = pcall(EnemyController.start, model, remote, origin.Position)
 	if startOk then
 		stopController = startResult :: () -> ()
 	else
@@ -137,12 +137,12 @@ local function trySpawn(attempt: number)
 	spawning = false
 end
 
-function Enemies.start()
+function Enemies.start(origin: CFrame)
 	if started then
 		return
 	end
 	started = true
-	trySpawn(0)
+	trySpawn(origin, 0)
 end
 
 return Enemies

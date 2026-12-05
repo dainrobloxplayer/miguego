@@ -24,7 +24,7 @@ local function flatDirection(from: Vector3, to: Vector3): Vector3
 	return direction.Unit
 end
 
-function EnemyController.start(model: Model, hitRemote: RemoteEvent): () -> ()
+function EnemyController.start(model: Model, hitRemote: RemoteEvent, homePosition: Vector3): () -> ()
 	local humanoid = model:WaitForChild("Humanoid") :: Humanoid
 	local root = model:WaitForChild("HumanoidRootPart") :: BasePart
 	local motor = EnemyMotor.new(model)
@@ -113,7 +113,7 @@ function EnemyController.start(model: Model, hitRemote: RemoteEvent): () -> ()
 			return
 		end
 
-		if (root.Position - EnemyConfig.HOME_POSITION).Magnitude > EnemyConfig.LEASH_RANGE then
+		if (root.Position - homePosition).Magnitude > EnemyConfig.LEASH_RANGE then
 			dropTarget()
 		end
 	end
@@ -123,7 +123,7 @@ function EnemyController.start(model: Model, hitRemote: RemoteEvent): () -> ()
 			return
 		end
 
-		if (root.Position - EnemyConfig.HOME_POSITION).Magnitude > EnemyConfig.LEASH_RANGE then
+		if (root.Position - homePosition).Magnitude > EnemyConfig.LEASH_RANGE then
 			return
 		end
 
@@ -181,7 +181,7 @@ function EnemyController.start(model: Model, hitRemote: RemoteEvent): () -> ()
 
 			if target and stamina >= EnemyConfig.RESUME_THRESHOLD then
 				setState("Chase")
-			elseif (root.Position - EnemyConfig.HOME_POSITION).Magnitude > 5 then
+			elseif (root.Position - homePosition).Magnitude > 5 then
 				setState("ReturnHome")
 			else
 				EnemyMotor.stop(motor)
@@ -195,11 +195,11 @@ function EnemyController.start(model: Model, hitRemote: RemoteEvent): () -> ()
 
 			if target and stamina >= EnemyConfig.RESUME_THRESHOLD then
 				setState("Chase")
-			elseif (root.Position - EnemyConfig.HOME_POSITION).Magnitude <= 3 then
+			elseif (root.Position - homePosition).Magnitude <= 3 then
 				setState("Idle")
 				return
 			else
-				if not EnemyMotor.moveTo(motor, EnemyConfig.HOME_POSITION, now) then
+				if not EnemyMotor.moveTo(motor, homePosition, now) then
 					EnemyMotor.stop(motor)
 				end
 				return

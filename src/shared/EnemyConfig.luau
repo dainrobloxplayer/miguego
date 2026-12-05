@@ -24,8 +24,6 @@ export type EnemyConfig = {
 	JUMP_COOLDOWN: number,
 
 	RESPAWN_TIME: number,
-	SPAWN_POSITION: Vector3,
-	HOME_POSITION: Vector3,
 
 	MAX_STAMINA: number,
 	CHASE_DRAIN_PER_SECOND: number,
@@ -58,8 +56,6 @@ local EnemyConfig: EnemyConfig = {
 	JUMP_COOLDOWN = 1,
 
 	RESPAWN_TIME = 5,
-	SPAWN_POSITION = Vector3.new(20, 3, 0),
-	HOME_POSITION = Vector3.new(20, 3, 0),
 
 	MAX_STAMINA = 100,
 	CHASE_DRAIN_PER_SECOND = 12,
