@@ -22,6 +22,6 @@ rojo serve
 
 En Studio, abrí el plugin de Rojo y elegí **Connect** con la dirección que muestra el servidor. En Explorer vas a encontrar `ServerScriptService.Server`, `ReplicatedStorage.Shared` y `StarterPlayer.StarterPlayerScripts.Client`, que contiene `EnemyFeedback`.
 
-Con **Play** aparecés en primera persona en la sala de espera. Seguí el cartel del Andén 2, recorré ambos pasillos alrededor de la boletería y buscá la palanca junto al portón cerrado. La persecución empieza a implementarse en el spec 03. El anuncio se sintetiza en español con el servicio de voz de Roblox. La señalización funciona con el audio silenciado.
+Con **Play** aparecés en primera persona en la sala de espera. Seguí el cartel del Andén 2, recorré ambos pasillos alrededor de la boletería y buscá la palanca junto al portón cerrado. Al cruzar la zona frente a la palanca empieza la persecución del gusano una vez por partida. Para repetir la activación, detené Play y volvé a iniciar la partida. El anuncio se sintetiza en español con el servicio de voz de Roblox. La señalización funciona con el audio silenciado.
 
 La escena se reconstruye desde [terminal.model.json](src/scene/terminal.model.json). Para comprobar los recorridos y el anuncio en Studio, seguí las pruebas del [spec 02](specs/02-llegada-a-la-terminal-en-primera-persona.md).
