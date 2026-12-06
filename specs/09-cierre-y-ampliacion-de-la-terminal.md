@@ -1,0 +1,53 @@
+# 09 · Cierre de la primera versión y ampliación de la terminal
+
+**Estado** · En revisión, 6 de diciembre de 2026  
+**Responsable de aprobación** · Titular de El último bondi  
+**Base de diseño** · Roadmap 01–08, PRODUCT.md §§ 2–5 y decisiones-de-arquitectura/0001-decisiones-iniciales.md. Las specs 05–07 fijan las reglas vigentes de palanca, captura y embarque. La spec 08 define cómo comparar las rutas.
+
+## Objetivo y alcance
+
+Que una persona pueda abrir una compilación nueva, aparecer en la sala de espera, entender el destino, elegir por dónde volver al oír la tos y llegar al cierre del bondi. La terminal ganará espacio transitable, identidad visual y una llegada al andén más clara. Se conserva la escala de una terminal de barrio, con una boletería, dos caminos y un único encuentro.
+
+En la auditoría, tres de tres inicios de Place1 dejaron al avatar encima de la boletería. Había dos apariciones habilitadas. El archivo compilado tenía una sola, pero faltaba abrirlo y probarlo por separado. El circuito, la captura y el final funcionaron una vez dentro de la sala. La prueba dirigida tardó 4,12 s desde la marca larga y 1,52 s desde la corta en una ventana posterior. Estos valores orientan el rediseño. La comparación decisiva se hará a pie en primeras ventanas equivalentes.
+
+## Comportamiento y diseño del espacio
+
+1. **Llegada.** Entrar mirando hacia el cartel desde un piso firme, con espacio para girar y ver las dos entradas. Distribuir bancos contra los laterales. Usar el frente de la boletería como referencia para volver desde cualquiera de los pasillos.
+2. **Ampliación.** Probar un piso de **70 × 90 studs**, frente a los 62 × 80 actuales (aproximadamente 27 % más de superficie bruta). Como primer trazado, repartir los 8 studs de ancho entre ambos laterales y los 10 de fondo entre sala y andén. Medir aparte la superficie caminable y los caminos reales. Preservar la última esquina corta cerca de la palanca. Ensayar el volumen simple antes de mover la zona de encuentro o vestir la escena. El titular podrá aprobar una medida distinta según las pruebas de circulación y ritmo.
+3. **Dirección visual.** En la sala, usar cemento gastado, boletería con ventanilla y carteles esmaltados con flechas de alto contraste. En los pasillos, iluminar los giros con tubos fríos y dejar la penumbra entre decisiones. En el acceso, separar la manija del fondo con una placa clara y rótulos legibles. Reservar la luz cálida amplia para la puerta del bondi y hacer visible el borde del escalón cuando se abra el portón. Mantener el verde oliva del gusano mate para distinguirlo del testigo luminoso.
+4. **Encuentro.** El primer cruce activa un gusano. La tos anticipa la decisión mientras sigue avanzando. La detención, el jadeo y el testigo habilitan la oportunidad. Si vence, el portón permanece cerrado hasta otro descanso. Una captura válida devuelve al jugador frente al portón y fuera de la zona. Abrir da paso a un andén seguro. El primer escalón inicia el cierre y la partida termina al completarse la animación.
+
+## Impacto técnico y secuencia de entrega
+
+Primero reproducir la llegada en la compilación limpia y en la escena sincronizada. Identificar qué conserva el punto provisional y corregir su origen en la escena o el procedimiento de sincronización. Después ampliar la terminal con geometría simple, recorrerla con avatar y enemigo y fijar las marcas de comparación. Incorporar materiales, iluminación, utilería y sonido sobre ese trazado. Repetir las mediciones sobre el arte final.
+
+Conservar fuentes reconstruibles en src/scene, el montaje de default.project.json y Rojo 7.7.1. El servidor decide captura, oportunidad, alcance, apertura y embarque. El cliente presenta señales y cierre. Revisar junto con la geometría el punto de reintento, las zonas, el origen del gusano, la puerta, el escalón y el alcance del audio. Ajustar una variable por ronda en EnemyConfig después de medir el trazado. Atribuir el aviso de recurso 203785492 antes de sustituir ningún asset.
+
+## Criterios de aceptación y plan de pruebas
+
+Cada fila constituye una prueba en Play individual salvo la revisión de compilación indicada. Todos los resultados de esta spec están **pendientes de ejecución**. Registrar por fila versión, escena, preparación, observación, evidencia y resultado. En las pruebas perceptivas, una persona juega en primera persona y describe qué percibió antes de consultar el registro técnico.
+
+| ID · cobertura | Preparación y acción | Resultado exigido |
+|---|---|---|
+| CA-01 · Limpieza y Rojo (01) | Desde la raíz, seguir el README, compilar con 7.7.1, abrir el archivo, iniciar serve y conectar el plugin. Revisar Explorer y Output en ambas escenas. | Montajes de servidor, cliente y compartidos presentes. Sin caja ni saludos. Documentar el emisor del aviso 203785492 y verificar su efecto si pertenece al juego. |
+| CA-02 · Aparición (02) | Hacer cinco inicios en limpio y cinco en la ventana sincronizada, sin mover al avatar. Intentar alejar la cámara. | Diez llegadas sobre suelo de la sala, en primera persona, con un único punto de aparición habilitado y el cartel en la primera vista. |
+| CA-03 · Superficie y circulación (02, 03) | Medir planta, superficie caminable y rutas entre los mismos extremos antes y después. Recorrer cada paso de ida y vuelta sin saltar. Guiar al gusano por ambos lados en intentos separados. | Aumenta el espacio caminable en sala y andén. La corta sigue midiendo menos que la larga. Avatar y gusano doblan sin trabarse, atravesar utilería ni cortar por la boletería. Registrar dimensiones y longitudes finales. |
+| CA-04 · Orientación (02, 03) | Desde la aparición, escuchar el anuncio y llegar a la palanca sin cruzar la zona. Repetir por el otro lado en silencio. Mirar de vuelta e intentar atravesar el cierre. | Se entiende «Próxima parada: Andén 2», se lee «Andén 2 — Fuera de servicio» y se reconocen ida, retorno y manija bloqueada. Antes del cruce hay calma, el portón impide el paso y oculta el bondi. |
+| CA-05 · Activación e identidad (03) | Entrar desde ambos pasillos en partidas separadas. Salir y reentrar durante persecución y descanso. Registrar modelo y resistencia. | Un gusano por intento, salida libre, misma identidad y resistencia continua en cruces repetidos. |
+| CA-06 · Lectura visual (02–05, 07) | Comparar capturas antes/después desde aparición, bifurcaciones, palanca y escalón, a igual altura y encuadre. Observar al gusano moviéndose y detenido. | Se distinguen flechas y próxima esquina, silueta erguida, segmentos, ceño, brasa y humo. Se lee el estado de la manija por texto incluso en silencio. Desde el umbral abierto se reconoce la puerta cálida y el primer escalón. |
+| CA-07 · Ciclo de señales (04) | Oír un ciclo mirando hacia el portón. Tras otra tos perder y recuperar al objetivo antes del descanso. Probar recuperación con objetivo y sin él. Detener Play durante el jadeo y reiniciar. | Tos localizada una vez por ciclo mientras avanza. Jadeo al detenerse, sin superposición audible. Al recuperarse cesa el jadeo y el gusano persigue o vuelve al origen. La llegada siguiente queda en silencio respecto del gusano. |
+| CA-08 · Palanca y límites (05) | Intentar desde lejos, fuera de ventana y justo al vencer. Accionar cerca durante el descanso siguiente y repetir tras abrir. | Texto, luz y disponibilidad coinciden con el descanso. Los intentos inválidos conservan el cierre. Una acción válida baja la manija, libera el paso y revela el bondi una sola vez. |
+| CA-09 · Captura limpia (06) | Interponer un obstáculo a distancia de ataque, después exponerse al primer ataque frontal válido. Quedarse quieto en el reintento y volver a cruzar dos veces. Inspeccionar señales diferidas del intento previo. | El obstáculo evita la captura. El golpe válido produce un solo reinicio frente al portón, fuera de la zona, con la palanca bloqueada. El gusano queda inactivo y arranca recuperado en el próximo intento. Sin audio anterior, aperturas tardías ni enemigos duplicados. |
+| CA-10 · Ritmo del mapa ampliado (04, 05, 08) | Marcar la última esquina corta y el extremo largo en coordenadas finales. A 16 studs/s, empezar a volver al percibir el primer jadeo. Hacer dos partidas nuevas por marca. Continuar una larga hasta una ventana posterior. | Las dos cortas permiten accionar antes del cierre y las dos largas pierden la oportunidad. La siguiente corta alcanzable permite abrir en la misma partida. Anotar tos, jadeo, recuperación, llegada a alcance, acción y margen en segundos. El titular revisa el margen medido. |
+| CA-11 · Andén y final (07) | Tras abrir, cruzar, esperar más de un descanso antes del escalón, escuchar el motor y subir. Intentar repetir el contacto durante la animación. | Andén seguro, sin regreso del enemigo. Aproximarse conserva la partida. Pisar inicia una única secuencia de puertas y aparece un único final al completarse el cierre. |
+| CA-12 · Recorrido integral (01–08) | En el candidato final, jugar desde la aparición hasta el cierre con audio y repetir en silencio. Incluir una captura, un reintento y una oportunidad perdida entre ambas partidas. Usar controles ordinarios, sin reposicionar personajes. | Ambas partidas terminan. El jugador identifica cuándo doblar y accionar, por sonido en una corrida y por movimiento, rótulo y testigo en la otra. Ninguna transición requiere ayuda del editor. |
+
+## Evidencia y cierre
+
+Adjuntar plano acotado con las dos marcas, capturas comparables, registro de ciclos y recorrido final. Enlazar cada criterio vigente de las specs 01–08 con un resultado del mismo candidato. Para reglas históricas reemplazadas, anotar la spec sucesora: el golpe del prototipo deriva en captura según 06 y el bloqueo permanente de la palanca da paso a la oportunidad de 05. Ante una regresión, registrar reproducción, impacto y nueva prueba tras corregirla.
+
+La fase queda lista para avanzar cuando los doce criterios pasan sobre la versión identificada, se resuelven los fallos funcionales y el titular acepta el trazado y el margen corto. Un criterio sin evidencia conserva el cierre pendiente. Detalles cosméticos adicionales, como variantes de desgaste o más utilería, pueden anotarse para otra entrega si la orientación y la circulación ya cumplen.
+
+## Preguntas abiertas y aprobación
+
+El titular revisará la planta propuesta de 70 × 90 studs y la distribución del espacio antes del acabado visual. Después del playtest decidirá si el margen corto medido ofrece tiempo suficiente para reconocer la oportunidad y accionar. Registrar medida elegida, margen, versión y fecha. La aprobación de esta spec y la verificación del juego son dos hitos distintos. Ambos están pendientes.
