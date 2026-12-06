@@ -1,12 +1,10 @@
 --!strict
 
--- Feedback visual al recibir dano de un enemigo: parpadeo rojo a pantalla completa.
+-- Destello de captura al volver al punto de reintento.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
-
-local EnemyConfig = require(ReplicatedStorage.Shared.EnemyConfig)
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -47,31 +45,10 @@ local fadeTween = TweenService:Create(
 
 local HIT_TRANSPARENCY = 0.35
 
-local function applyKnockback(direction: Vector3)
-	local character = player.Character
-	if not character then
-		return
-	end
-
-	local humanoid = character:FindFirstChildOfClass("Humanoid") :: Humanoid?
-	local root = character:FindFirstChild("HumanoidRootPart")
-	if not humanoid or humanoid.Health <= 0 or not root or not root:IsA("BasePart") then
-		return
-	end
-
-	local rootPart = root :: BasePart
-	rootPart.AssemblyLinearVelocity = direction * EnemyConfig.KNOCKBACK_SPEED
-		+ Vector3.new(0, EnemyConfig.KNOCKBACK_UP, 0)
-end
-
-hitRemote.OnClientEvent:Connect(function(direction: Vector3)
-	if typeof(direction) ~= "Vector3" then
-		return
-	end
+hitRemote.OnClientEvent:Connect(function()
 
 	fadeTween:Cancel()
 	flash.BackgroundTransparency = HIT_TRANSPARENCY
 	fadeTween:Play()
 
-	applyKnockback(direction)
 end)

@@ -25,11 +25,11 @@ local function flatDirection(from: Vector3, to: Vector3): Vector3
 	return direction.Unit
 end
 
-function EnemyController.start(model: Model, hitRemote: RemoteEvent, homePosition: Vector3): () -> ()
+function EnemyController.start(model: Model, onCapture: (Player) -> (), homePosition: Vector3): () -> ()
 	local humanoid = model:WaitForChild("Humanoid") :: Humanoid
 	local root = model:WaitForChild("HumanoidRootPart") :: BasePart
 	local motor = EnemyMotor.new(model)
-	local combat = EnemyCombat.new(hitRemote)
+	local combat = EnemyCombat.new(onCapture)
 	EnemyMotor.setSpeed(motor, 0)
 	humanoid.AutoRotate = false
 

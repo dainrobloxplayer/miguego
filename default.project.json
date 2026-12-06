@@ -32,6 +32,9 @@
       "$properties": {
         "FilteringEnabled": true
       },
+      "Bondi": {
+        "$path": "src/scene/bondi.model.json"
+      },
       "Terminal": {
         "$path": "src/scene/terminal.model.json"
       }

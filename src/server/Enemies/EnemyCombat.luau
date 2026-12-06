@@ -11,16 +11,16 @@ local EnemyTargeting = require(script.Parent.EnemyTargeting)
 type Target = EnemyTargeting.Target
 
 export type Combat = {
-	remote: RemoteEvent,
+	onCapture: (Player) -> (),
 	lastAttackByPlayer: { [Player]: number },
 	connection: RBXScriptConnection?,
 }
 
 local EnemyCombat = {}
 
-function EnemyCombat.new(remote: RemoteEvent): Combat
+function EnemyCombat.new(onCapture: (Player) -> ()): Combat
 	local self: Combat = {
-		remote = remote,
+		onCapture = onCapture,
 		lastAttackByPlayer = {},
 		connection = nil,
 	}
@@ -76,17 +76,7 @@ function EnemyCombat.attack(self: Combat, target: Target, attackerRoot: BasePart
 	end
 
 	self.lastAttackByPlayer[target.player] = now
-	target.humanoid:TakeDamage(EnemyConfig.DAMAGE)
-
-	local offset = target.root.Position - attackerRoot.Position
-	local direction = Vector3.new(offset.X, 0, offset.Z)
-	if direction.Magnitude < 0.01 then
-		direction = attackerRoot.CFrame.LookVector
-	end
-
-	if target.player.Parent == Players then
-		self.remote:FireClient(target.player, direction.Unit)
-	end
+	self.onCapture(target.player)
 
 	return true
 end

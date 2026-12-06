@@ -4,7 +4,7 @@
 -- Solo contiene datos: no debe incluir logica de servidor.
 
 export type EnemyConfig = {
-	DAMAGE: number,
+
 	DAMAGE_COOLDOWN: number,
 	HEALTH: number,
 
@@ -36,12 +36,11 @@ export type EnemyConfig = {
 	COUGH_SOUND_ID: string,
 	PANT_SOUND_ID: string,
 
-	KNOCKBACK_SPEED: number,
-	KNOCKBACK_UP: number,
+
 }
 
 local EnemyConfig: EnemyConfig = {
-	DAMAGE = 10,
+
 	DAMAGE_COOLDOWN = 1,
 	HEALTH = 100,
 
@@ -65,7 +64,7 @@ local EnemyConfig: EnemyConfig = {
 	MAX_STAMINA = 100,
 	CHASE_DRAIN_PER_SECOND = 12,
 	COUGH_THRESHOLD = 24,
-	RECOVER_PER_SECOND = 12,
+	RECOVER_PER_SECOND = 14,
 	TIRED_EXIT_THRESHOLD = 40,
 	RESUME_THRESHOLD = 20,
 
@@ -73,8 +72,7 @@ local EnemyConfig: EnemyConfig = {
 	COUGH_SOUND_ID = "rbxassetid://604180538",
 	PANT_SOUND_ID = "rbxassetid://6814463121",
 
-	KNOCKBACK_SPEED = 20,
-	KNOCKBACK_UP = 6,
+
 }
 
 return EnemyConfig
