@@ -22,6 +22,8 @@ rojo serve
 
 En Studio, abrí el plugin de Rojo y elegí **Connect** con la dirección que muestra el servidor. En Explorer vas a encontrar `ServerScriptService.Server`, `ReplicatedStorage.Shared` y `StarterPlayer.StarterPlayerScripts.Client`, que contiene `EnemyFeedback`.
 
+Para sincronizar sobre un lugar existente como `Place1`, revisá las apariciones en Explorer antes de iniciar Play. Si sigue habilitado el `Workspace.SpawnLocation` provisional de la plantilla, desmarcá su propiedad **Enabled** y guardá ese lugar si vas a volver a usarlo. Rojo conserva ese objeto preexistente al sincronizar. El único punto habilitado debe ser `Workspace.Terminal.SalaDeEspera.Aparicion`. La compilación limpia ya incluye únicamente ese punto.
+
 Con **Play** aparecés en primera persona en la sala de espera. Seguí el cartel del Andén 2, recorré ambos pasillos alrededor de la boletería y buscá la palanca junto al portón cerrado. Al cruzar la zona frente a la palanca empieza la persecución. Si el gusano te captura, volvés frente al portón y podés cruzar la zona para reintentar. Cuando tose, elegí por dónde volver. Cuando se detiene a jadear y el indicador dice «Habilitada», acercate y bajá la palanca. Cruzá el andén y pisá el escalón del bondi para terminar. El anuncio se sintetiza en español con el servicio de voz de Roblox. La señalización funciona con el audio silenciado.
 
 La escena se reconstruye desde [terminal.model.json](src/scene/terminal.model.json). Para comprobar los recorridos y el anuncio en Studio, seguí las pruebas del [spec 02](specs/02-llegada-a-la-terminal-en-primera-persona.md).
