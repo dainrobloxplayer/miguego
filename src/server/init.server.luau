@@ -13,6 +13,8 @@ local handle = access.Manija :: BasePart
 local gate = access.Porton :: BasePart
 local door = bus.Puerta :: BasePart
 local step = bus.Escalon :: BasePart
+local interior = bus.Luz.Interior :: PointLight
+local motor = bus.Luz.Motor :: Sound
 local label = access.Rotulo.Face.Text :: TextLabel
 local prompt = Instance.new("ProximityPrompt")
 prompt.ActionText = "Bajar palanca"
@@ -68,7 +70,8 @@ prompt.Triggered:Connect(function(player)
 	handle.Position += Vector3.new(0,-1,0)
 	gate.CanCollide = false
 	TweenService:Create(gate, TweenInfo.new(0.6), {Position = gate.Position + Vector3.new(0,9.5,0)}):Play()
-	bus.Luz.Motor:Play()
+	interior.Enabled = true
+	motor:Play()
 end)
 
 local function embark(root: BasePart)
@@ -81,6 +84,9 @@ local function embark(root: BasePart)
 	end)
 	closing:Play()
 end
+
+local boardingRay = RaycastParams.new()
+boardingRay.RespectCanCollide = true
 
 RunService.Heartbeat:Connect(function()
 	if phase == "Encuentro" then
@@ -95,11 +101,13 @@ RunService.Heartbeat:Connect(function()
 		local root = humanoid and humanoid.RootPart
 		if not humanoid or humanoid.Health <= 0 or not root then continue end
 		if phase == "AndenSeguro" then
-			if player ~= participant then continue end
+			if player ~= participant or not character or humanoid.FloorMaterial == Enum.Material.Air then continue end
 			local localPos = step.CFrame:PointToObjectSpace(root.Position)
-			if math.abs(localPos.X) < step.Size.X/2 and math.abs(localPos.Z) < step.Size.Z/2
-				and localPos.Y > 0 and localPos.Y < step.Size.Y/2 + humanoid.HipHeight + root.Size.Y/2 + 2
-				and humanoid.FloorMaterial ~= Enum.Material.Air then
+			if math.abs(localPos.X) >= step.Size.X / 2 or math.abs(localPos.Z) >= step.Size.Z / 2 then continue end
+			local groundDistance = humanoid.HipHeight + root.Size.Y / 2 + 2
+			boardingRay.FilterDescendantsInstances = { character }
+			local ground = workspace:Raycast(root.Position, Vector3.new(0, -groundDistance, 0), boardingRay)
+			if ground and ground.Instance == step then
 				embark(root)
 			end
 		else

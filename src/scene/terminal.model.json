@@ -8,37 +8,37 @@
         {
           "name": "Piso",
           "className": "Part",
-          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[0,-0.5,0],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[62,1,80],"Color":[0.392,0.455,0.467],"Material":"Concrete"}
+          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[0,-0.5,0],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[70,1,90],"Color":[0.392,0.455,0.467],"Material":"Concrete"}
         },
         {
           "name": "Techo",
           "className": "Part",
-          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[0,13.5,0],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[62,1,80],"Color":[0.094,0.161,0.18],"Material":"Concrete"}
+          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[0,13.5,0],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[70,1,90],"Color":[0.094,0.161,0.18],"Material":"Concrete"}
         },
         {
           "name": "ParedEste",
           "className": "Part",
-          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[30.5,6.5,0],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[1,13,80],"Color":[0.094,0.161,0.18],"Material":"Concrete"}
+          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[34.5,6.5,0],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[1,13,90],"Color":[0.094,0.161,0.18],"Material":"Concrete"}
         },
         {
           "name": "ParedOeste",
           "className": "Part",
-          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[-30.5,6.5,0],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[1,13,80],"Color":[0.094,0.161,0.18],"Material":"Concrete"}
+          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[-34.5,6.5,0],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[1,13,90],"Color":[0.094,0.161,0.18],"Material":"Concrete"}
         },
         {
           "name": "FondoSala",
           "className": "Part",
-          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[0,6.5,39.5],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[62,13,1],"Color":[0.094,0.161,0.18],"Material":"Concrete"}
+          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[0,6.5,44.5],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[70,13,1],"Color":[0.094,0.161,0.18],"Material":"Concrete"}
         },
         {
           "name": "MedianeraIzquierda",
           "className": "Part",
-          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[-22.5,6.5,-31],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[16,13,1],"Color":[0.094,0.161,0.18],"Material":"Concrete"}
+          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[-24.5,6.5,-31],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[20,13,1],"Color":[0.094,0.161,0.18],"Material":"Concrete"}
         },
         {
           "name": "MedianeraDerecha",
           "className": "Part",
-          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[13.5,6.5,-31],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[34,13,1],"Color":[0.094,0.161,0.18],"Material":"Concrete"}
+          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[15.5,6.5,-31],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[38,13,1],"Color":[0.094,0.161,0.18],"Material":"Concrete"}
         },
         {
           "name": "Dintel",
@@ -48,7 +48,7 @@
         {
           "name": "FondoAnden",
           "className": "Part",
-          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[0,6.5,-39.5],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[62,13,1],"Color":[0.094,0.161,0.18],"Material":"Concrete"}
+          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[0,6.5,-44.5],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[70,13,1],"Color":[0.094,0.161,0.18],"Material":"Concrete"}
         }
       ]
     },
@@ -64,7 +64,7 @@
         {
           "name": "CartelAnden",
           "className": "Part",
-          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[-9,7.8,18],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[23,2.5,0.2],"Color":[0.094,0.161,0.18],"Material":"Metal","CanCollide":false,"CanTouch":false,"CanQuery":false},
+          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[-9,6.65,18],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[18,1.85,0.2],"Color":[0.094,0.161,0.18],"Material":"Metal","CanCollide":false,"CanTouch":false,"CanQuery":false},
           "children": [
             {
               "name": "Face",
@@ -88,22 +88,22 @@
         {
           "name": "BancoOeste",
           "className": "Part",
-          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[-27.6,1.5,25],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[3,0.6,12],"Color":[0.24,0.29,0.3],"Material":"Metal"}
+          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[-31.6,1.5,25],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[3,0.6,12],"Color":[0.24,0.29,0.3],"Material":"Metal"}
         },
         {
           "name": "BancoEste",
           "className": "Part",
-          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[26.4,1.5,24],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[3,0.6,12],"Color":[0.24,0.29,0.3],"Material":"Metal"}
+          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[30.4,1.5,24],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[3,0.6,12],"Color":[0.24,0.29,0.3],"Material":"Metal"}
         },
         {
           "name": "BancoOesteRespaldo",
           "className": "Part",
-          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[-29,2.5,25],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[0.42,2.1,12],"Color":[0.24,0.29,0.3],"Material":"Metal"}
+          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[-33,2.5,25],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[0.42,2.1,12],"Color":[0.24,0.29,0.3],"Material":"Metal"}
         },
         {
           "name": "BancoEsteRespaldo",
           "className": "Part",
-          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[27.8,2.5,24],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[0.42,2.1,12],"Color":[0.24,0.29,0.3],"Material":"Metal"}
+          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[31.8,2.5,24],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[0.42,2.1,12],"Color":[0.24,0.29,0.3],"Material":"Metal"}
         }
       ]
     },
@@ -318,6 +318,32 @@
       ]
     },
     {
+      "name": "Pavimento",
+      "className": "Folder",
+      "children": [
+        {
+          "name": "PasoGastado",
+          "className": "Part",
+          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[-5,0.002,21],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[22,0.01,14],"Color":[0.41,0.46,0.46],"Material":"Concrete","CanCollide":false,"CanTouch":false,"CanQuery":false}
+        },
+        {
+          "name": "JuntaSala",
+          "className": "Part",
+          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[0,0.008,33],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[67.8,0.01,0.08],"Color":[0.29,0.34,0.35],"Material":"Concrete","CanCollide":false,"CanTouch":false,"CanQuery":false}
+        },
+        {
+          "name": "MarcaCorta",
+          "className": "Part",
+          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[-18,0.013,-14],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[2.4,0.02,0.25],"Color":[0.8,0.82,0.76],"Material":"Concrete","CanCollide":false,"CanTouch":false,"CanQuery":false}
+        },
+        {
+          "name": "MarcaLarga",
+          "className": "Part",
+          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[23,0.013,27],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[2.4,0.02,0.25],"Color":[0.8,0.82,0.76],"Material":"Concrete","CanCollide":false,"CanTouch":false,"CanQuery":false}
+        }
+      ]
+    },
+    {
       "name": "Iluminacion",
       "className": "Folder",
       "children": [
@@ -348,24 +374,24 @@
         {
           "name": "PasilloOeste",
           "className": "Part",
-          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[-23,12.45,2],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[10,0.28,0.46],"Color":[0.72,0.88,1],"Material":"Neon","CanCollide":false,"CanTouch":false,"CanQuery":false},
+          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[-19,10.6,-12],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[6,0.28,0.46],"Color":[0.72,0.88,1],"Material":"Neon","CanCollide":false,"CanTouch":false,"CanQuery":false},
           "children": [
             {
               "name": "Luz",
               "className": "PointLight",
-              "properties": {"Color":[0.72,0.88,1],"Range":30,"Brightness":1.55,"Shadows":true}
+              "properties": {"Color":[0.72,0.88,1],"Range":16,"Brightness":2.1,"Shadows":true}
             }
           ]
         },
         {
           "name": "PasilloEste",
           "className": "Part",
-          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[17,12.45,0],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[10,0.28,0.46],"Color":[0.72,0.88,1],"Material":"Neon","CanCollide":false,"CanTouch":false,"CanQuery":false},
+          "properties": {"Anchored":true,"CFrame":{"CFrame":{"position":[13,10.6,-12],"orientation":[[1,0,0],[0,1,0],[0,0,1]]}},"Size":[6,0.28,0.46],"Color":[0.72,0.88,1],"Material":"Neon","CanCollide":false,"CanTouch":false,"CanQuery":false},
           "children": [
             {
               "name": "Luz",
               "className": "PointLight",
-              "properties": {"Color":[0.72,0.88,1],"Range":30,"Brightness":1.55,"Shadows":true}
+              "properties": {"Color":[0.72,0.88,1],"Range":16,"Brightness":2.1,"Shadows":true}
             }
           ]
         },
